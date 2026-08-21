@@ -126,14 +126,13 @@ public class SecurityConfig {
                                         HttpStatus.UNAUTHORIZED
                                 )
                         )
-
                 )
 
                 .authorizeHttpRequests(auth ->
                         auth
 
                                 // =================================================
-                                // CORS
+                                // CORS / PREFLIGHT
                                 // =================================================
 
                                 .requestMatchers(
@@ -320,23 +319,21 @@ public class SecurityConfig {
         CorsConfiguration config =
                 new CorsConfiguration();
 
-        // ---------------------------------------------------------
-        // Allowed Frontend Origins
-        // ---------------------------------------------------------
+        /*
+         * Allow:
+         *
+         * 1. Local development
+         * 2. Vercel preview deployments
+         * 3. Vercel production deployments
+         */
 
-        config.setAllowedOrigins(
+        config.setAllowedOriginPatterns(
                 List.of(
                         "http://localhost:5173",
-                        "http://localhost:3000",
-
-                        "https://filmscoreph-frontend-ehcwz6nmc-sheilla-rico.vercel.app",
-                        "https://filmscoreph-frontend-8b3pylpln-sheilla-rico.vercel.app"
+                        "http://127.0.0.1:5173",
+                        "https://*.vercel.app"
                 )
         );
-
-        // ---------------------------------------------------------
-        // Allowed HTTP Methods
-        // ---------------------------------------------------------
 
         config.setAllowedMethods(
                 List.of(
@@ -344,28 +341,19 @@ public class SecurityConfig {
                         "POST",
                         "PUT",
                         "DELETE",
-                        "PATCH",
                         "OPTIONS"
                 )
         );
-
-        // ---------------------------------------------------------
-        // Allowed Headers
-        // ---------------------------------------------------------
 
         config.setAllowedHeaders(
                 List.of("*")
         );
 
-        // ---------------------------------------------------------
-        // Credentials
-        // ---------------------------------------------------------
+        config.setExposedHeaders(
+                List.of("Authorization")
+        );
 
         config.setAllowCredentials(true);
-
-        // ---------------------------------------------------------
-        // Register CORS Configuration
-        // ---------------------------------------------------------
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
