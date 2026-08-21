@@ -126,6 +126,7 @@ public class SecurityConfig {
                                         HttpStatus.UNAUTHORIZED
                                 )
                         )
+
                 )
 
                 .authorizeHttpRequests(auth ->
@@ -229,6 +230,7 @@ public class SecurityConfig {
                                 // =================================================
                                 // REPORTS
                                 // =================================================
+
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/reports/blocked-account"
@@ -318,16 +320,23 @@ public class SecurityConfig {
         CorsConfiguration config =
                 new CorsConfiguration();
 
-        String frontendUrl =
-                System.getenv("FRONTEND_URL");
-
-        if (frontendUrl == null || frontendUrl.isBlank()) {
-            frontendUrl = "http://localhost:5173";
-        }
+        // ---------------------------------------------------------
+        // Allowed Frontend Origins
+        // ---------------------------------------------------------
 
         config.setAllowedOrigins(
-                List.of(frontendUrl)
+                List.of(
+                        "http://localhost:5173",
+                        "http://localhost:3000",
+
+                        "https://filmscoreph-frontend-ehcwz6nmc-sheilla-rico.vercel.app",
+                        "https://filmscoreph-frontend-8b3pylpln-sheilla-rico.vercel.app"
+                )
         );
+
+        // ---------------------------------------------------------
+        // Allowed HTTP Methods
+        // ---------------------------------------------------------
 
         config.setAllowedMethods(
                 List.of(
@@ -335,15 +344,28 @@ public class SecurityConfig {
                         "POST",
                         "PUT",
                         "DELETE",
+                        "PATCH",
                         "OPTIONS"
                 )
         );
+
+        // ---------------------------------------------------------
+        // Allowed Headers
+        // ---------------------------------------------------------
 
         config.setAllowedHeaders(
                 List.of("*")
         );
 
+        // ---------------------------------------------------------
+        // Credentials
+        // ---------------------------------------------------------
+
         config.setAllowCredentials(true);
+
+        // ---------------------------------------------------------
+        // Register CORS Configuration
+        // ---------------------------------------------------------
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
