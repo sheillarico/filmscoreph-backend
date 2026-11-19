@@ -1,7 +1,7 @@
 package com.filmscoreph.filmscoreph_backend.config;
 
 import com.filmscoreph.filmscoreph_backend.security.JwtAuthFilter;
-import com.filmscoreph.filmscoreph_backend.security.OAuth2LoginSuccessHandler;
+import com.filmscoreph.filmscoreph_backend.security.OAuth2  LoginSuccessHandler;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -32,7 +32,7 @@ public class SecurityConfig {
     private JwtAuthFilter jwtAuthFilter;
 
     // =========================================================
-    // AUDIT LOG SECURITY
+    // AUDIT LOG SECURITY (ADMIN ONLY, ALL METHODS)
     // =========================================================
 
     @Bean
@@ -75,12 +75,8 @@ public class SecurityConfig {
                                         "/api/audit-logs/**"
                                 ).permitAll()
 
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/audit-logs/**"
-                                ).hasRole("ADMIN")
-
-                                .anyRequest().authenticated()
+                                // GET, DELETE, everything else: ADMIN only
+                                .anyRequest().hasRole("ADMIN")
                 )
 
                 .addFilterBefore(
@@ -141,12 +137,27 @@ public class SecurityConfig {
                                 ).permitAll()
 
                                 // =================================================
+                                // CHAT SUPPORT
+                                // =================================================
+
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/chat"
+                                ).permitAll()
+
+                                // =================================================
                                 // MOVIES
                                 // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/movies/**"
+                                ).permitAll()
+
+                                // Public view counter (must be ABOVE the admin POST rule)
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/movies/*/view"
                                 ).permitAll()
 
                                 .requestMatchers(
@@ -191,6 +202,12 @@ public class SecurityConfig {
                                 // =================================================
                                 // REVIEWS
                                 // =================================================
+
+                                // Full review list is ADMIN only (must be ABOVE the public rule)
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/reviews"
+                                ).hasRole("ADMIN")
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -318,14 +335,6 @@ public class SecurityConfig {
 
         CorsConfiguration config =
                 new CorsConfiguration();
-
-        /*
-         * Allow:
-         *
-         * 1. Local development
-         * 2. Vercel preview deployments
-         * 3. Vercel production deployments
-         */
 
         config.setAllowedOriginPatterns(
                 List.of(
